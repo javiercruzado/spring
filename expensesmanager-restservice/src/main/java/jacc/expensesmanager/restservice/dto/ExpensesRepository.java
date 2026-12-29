@@ -84,10 +84,13 @@ public class ExpensesRepository {
 		List<ExpenseDTO> expenses = getExpenses(category, noteLike, fromDate, toDate);
 		List<GroupedExpenses> groupedExpenses = new ArrayList<>();
 
-		List<GroupedKey> test = Arrays.asList(GroupedKey.values());
-		Optional<GroupedKey> test2 = test.stream().filter(x -> x.toString().equalsIgnoreCase(groupBy)).findAny();
+		String normalizedGroupBy = Optional.ofNullable(groupBy).map(String::trim).filter(value -> !value.isEmpty())
+				.orElse(GroupedKey.YEARTOTAL.name());
 
-		GroupedKey caseConstant = test2.isPresent() ? GroupedKey.valueOf(groupBy.toUpperCase()) : GroupedKey.YEARTOTAL;
+		List<GroupedKey> test = Arrays.asList(GroupedKey.values());
+		Optional<GroupedKey> test2 = test.stream().filter(x -> x.toString().equalsIgnoreCase(normalizedGroupBy)).findAny();
+
+		GroupedKey caseConstant = test2.isPresent() ? GroupedKey.valueOf(normalizedGroupBy.toUpperCase()) : GroupedKey.YEARTOTAL;
 
 		switch (caseConstant) {
 
